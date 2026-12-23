@@ -963,19 +963,65 @@
       ctx.translate(sx, sy);
     }
 
-    // 1. CARNIVAL NIGHT ATMOSPHERE & BOOTH BACKGROUND
+    // 1. SUNNY DAYTIME CARNIVAL SKY & FAIRGROUND BACKDROP
+    const nowSec = Date.now() * 0.001;
     const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    bgGrad.addColorStop(0, '#060d1d');
-    bgGrad.addColorStop(0.5, '#0b1b38');
-    bgGrad.addColorStop(1, '#132c5b');
+    bgGrad.addColorStop(0, '#38bdf8');
+    bgGrad.addColorStop(0.62, '#bae6fd');
+    bgGrad.addColorStop(1, '#fef9c3');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle Carnival Stripes
-    const stripeW = 60;
-    for (let x = 0; x < canvas.width; x += stripeW * 2) {
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.035)';
-      ctx.fillRect(x, 0, stripeW, canvas.height);
+    // Warm Daytime Sun
+    const sunX = canvas.width - 84;
+    const sunY = 74;
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 70);
+    sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+    sunGlow.addColorStop(0.5, 'rgba(253, 224, 71, 0.35)');
+    sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 70, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Soft Drifting Clouds
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+    for (let i = 0; i < 4; i++) {
+      const cx = ((i * 310 + nowSec * (9 + i * 2)) % (canvas.width + 180)) - 90;
+      const cy = 95 + (i % 2) * 55;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+      ctx.arc(cx + 22, cy - 8, 28, 0, Math.PI * 2);
+      ctx.arc(cx + 46, cy, 20, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rolling Green Fairground Hills at Bottom
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath();
+    ctx.ellipse(canvas.width * 0.22, canvas.height + 10, canvas.width * 0.38, 72, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.ellipse(canvas.width * 0.78, canvas.height + 12, canvas.width * 0.42, 82, 0, Math.PI, 0);
+    ctx.fill();
+
+    // Striped Carnival Tent Awning Across Top
+    const awningW = 44;
+    for (let x = 0; x < canvas.width + awningW; x += awningW) {
+      const isRed = Math.floor(x / awningW) % 2 === 0;
+      ctx.fillStyle = isRed ? '#ef4444' : '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + awningW, 0);
+      ctx.lineTo(x + awningW, 24);
+      ctx.arc(x + awningW / 2, 24, awningW / 2, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
     }
 
     // Ambient Floating Confetti
@@ -984,79 +1030,40 @@
       ctx.translate(c.x, c.y);
       ctx.rotate(c.rot);
       ctx.fillStyle = c.color;
-      ctx.globalAlpha = 0.35;
+      ctx.globalAlpha = 0.55;
       ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
       ctx.restore();
     });
 
-    // Carnival Side Shelves with Plush Prizes
-    const shelfY1 = canvas.height * 0.35;
-    const shelfY2 = canvas.height * 0.65;
-
-    // Left Shelf
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(0, shelfY1, 48, 8);
-    ctx.fillRect(0, shelfY2, 48, 8);
-    // Right Shelf
-    ctx.fillRect(canvas.width - 48, shelfY1, 48, 8);
-    ctx.fillRect(canvas.width - 48, shelfY2, 48, 8);
-
-    // Left Prize Plush (Teddy & Star)
-    ctx.fillStyle = '#f59e0b';
-    ctx.beginPath();
-    ctx.arc(24, shelfY1 - 12, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fbbf24';
-    ctx.beginPath();
-    ctx.arc(24, shelfY2 - 12, 9, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Right Prize Plush (Duck & Trophy)
-    ctx.fillStyle = '#38bdf8';
-    ctx.beginPath();
-    ctx.arc(canvas.width - 24, shelfY1 - 12, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ec4899';
-    ctx.beginPath();
-    ctx.arc(canvas.width - 24, shelfY2 - 12, 9, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Festoon Canopy Lights Across Top
-    ctx.strokeStyle = '#1e3a6a';
+    // Festoon Carnival Lights Across Top
+    ctx.strokeStyle = '#92400e';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(0, 18);
-    ctx.quadraticCurveTo(canvas.width / 2, 46, canvas.width, 18);
+    ctx.moveTo(0, 34);
+    ctx.quadraticCurveTo(canvas.width / 2, 62, canvas.width, 34);
     ctx.stroke();
 
-    const bulbColors = ['#f59e0b', '#ef4444', '#38bdf8', '#a855f7', '#10b981', '#fbbf24'];
+    const bulbColors = ['#facc15', '#ef4444', '#38bdf8', '#22c55e', '#f97316', '#fde047'];
     const numBulbs = 18;
     const nowTime = Date.now() * 0.005;
 
     for (let i = 0; i <= numBulbs; i++) {
       const ratio = i / numBulbs;
       const bx = canvas.width * ratio;
-      const by = 18 + Math.sin(ratio * Math.PI) * 28;
+      const by = 34 + Math.sin(ratio * Math.PI) * 28;
       const colIdx = (i + Math.floor(nowTime)) % bulbColors.length;
       const color = bulbColors[colIdx];
 
-      // Glow Halo
       ctx.beginPath();
-      ctx.arc(bx, by, 10, 0, Math.PI * 2);
+      ctx.arc(bx, by, 7, 0, Math.PI * 2);
       ctx.fillStyle = color;
-      ctx.globalAlpha = 0.35 + Math.sin(nowTime + i) * 0.15;
       ctx.fill();
-
-      // Bulb
-      ctx.beginPath();
-      ctx.arc(bx, by, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.globalAlpha = 0.95;
-      ctx.fill();
-      ctx.globalAlpha = 1.0;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     }
 
-    // 2. RENDER BALLOONS (GLOSSY 3D SPHERES)
+        // 2. RENDER BALLOONS (GLOSSY 3D SPHERES)
     balloons.forEach(b => {
       ctx.save();
       const shakeX = b.shakeTimer > 0 ? (Math.random() - 0.5) * 10 : 0;
